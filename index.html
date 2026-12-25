@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#69c9f3" />
+    <title>Cloud Dash — Sky Circuit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/node_modules/three/build/three.module.js"
+        }
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main class="game-shell">
+      <canvas id="game-canvas" aria-label="Three-lane sky circuit hover-runner"></canvas>
+
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Cloud Dash home">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>CLOUD<span class="brand-light">/</span>DASH</span>
+        </a>
+        <div class="run-status"><span class="status-dot"></span> FLIGHT SYSTEMS ONLINE</div>
+        <div class="hud-stats" aria-live="polite">
+          <div class="hud-card zone-card">
+            <span class="eyebrow">ZONE</span>
+            <span class="zone-value" id="zone-value" aria-label="Zone 1: Cloud Deck"><span id="zone-number">01</span><span class="zone-name" id="zone-name">CLOUD DECK</span></span>
+          </div>
+          <div class="hud-card score-card">
+            <span class="eyebrow">SCORE</span>
+            <span class="distance-value" id="score-value">00000</span>
+          </div>
+          <div class="hud-card multiplier-card">
+            <span class="eyebrow">MULTIPLIER</span>
+            <span class="distance-value" id="multiplier-value">x1</span>
+          </div>
+          <div class="hud-card best-card">
+            <span class="eyebrow">BEST</span>
+            <span class="distance-value" id="best-score-value">00000</span>
+          </div>
+          <div class="distance-card">
+            <span class="eyebrow">DISTANCE</span>
+            <span class="distance-value"><span id="distance-value">000</span><small>m</small></span>
+          </div>
+        </div>
+        <button type="button" class="hangar-button" id="hangar-button" aria-label="Open hangar and change ride" title="Open Hangar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 4l9 6.5M5.5 9v10h13V9M9 19v-6h6v6" /></svg>
+        </button>
+      </header>
+
+      <div id="zone-announcement" class="zone-announcement" role="status" aria-live="polite" hidden></div>
+
+      <aside class="powerup-hud" aria-label="Active power-ups">
+        <div class="powerup-status" data-powerup="shield" hidden>
+          <div class="powerup-row"><span class="powerup-icon" aria-hidden="true">⬡</span><span class="powerup-name">SHIELD</span><span class="powerup-time">1 HIT</span></div>
+          <div class="powerup-meter" role="progressbar" aria-label="Shield charge" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="powerup-fill"></span></div>
+        </div>
+        <div class="powerup-status" data-powerup="magnet" hidden>
+          <div class="powerup-row"><span class="powerup-icon" aria-hidden="true">◉</span><span class="powerup-name">MAGNET</span><span class="powerup-time">6.0s</span></div>
+          <div class="powerup-meter" role="progressbar" aria-label="Magnet duration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="powerup-fill"></span></div>
+        </div>
+        <div class="powerup-status" data-powerup="overdrive" hidden>
+          <div class="powerup-row"><span class="powerup-icon" aria-hidden="true">◆</span><span class="powerup-name">OVERDRIVE</span><span class="powerup-time">4.0s</span></div>
+          <div class="powerup-meter" role="progressbar" aria-label="Overdrive duration" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="powerup-fill"></span></div>
+        </div>
+      </aside>
+
+      <section class="intro" aria-label="Game information">
+        <div class="eyebrow intro-kicker"><span class="kicker-line"></span> SKY CIRCUIT&nbsp; / &nbsp;01</div>
+        <h1>Find your<br /><span>own altitude.</span></h1>
+        <p>Slide through the clouds.<br />The horizon is yours.</p>
+        <div class="lane-readout"><span class="readout-icon">⌁</span><span id="lane-value">CENTER LANE</span></div>
+      </section>
+
+      <footer class="bottom-bar">
+        <div class="keyboard-hint"><span class="keycap">A</span><span class="keycap">D</span><span class="hint-copy">CHANGE LANES</span><span class="hint-divider"></span><span class="keycap keycap-wide">SPACE</span><span class="hint-copy">HOP</span></div>
+        <div class="bottom-caption">A LITTLE SPACE TO BREATHE.</div>
+      </footer>
+
+      <nav class="touch-controls" aria-label="Touch game controls">
+        <button type="button" class="control-button" data-lane="-1" aria-label="Move left"><span>‹</span></button>
+        <button type="button" class="control-button hop-button" data-jump aria-label="Hop"><span>↑</span><small>HOP</small></button>
+        <button type="button" class="control-button" data-lane="1" aria-label="Move right"><span>›</span></button>
+      </nav>
+
+      <section id="start-overlay" class="state-overlay" aria-label="Start game">
+        <div class="overlay-panel">
+          <div class="eyebrow">READY WHEN YOU ARE</div>
+          <h2>Take the<br /><span>open sky.</span></h2>
+          <p>Dodge the barriers. Collect Sync Rings.<br />The circuit gets faster every 10 seconds.</p>
+          <div class="ride-selector" role="group" aria-label="Choose your hover-craft">
+            <div class="ride-selector-label">HANGAR <span>/</span> SELECT RIDE</div>
+            <div class="ride-options">
+              <button type="button" class="ride-option" data-ride="aero-01" aria-pressed="true" aria-label="AERO-01. Speed 3 of 5, agility 3 of 5, hangtime 3 of 5.">
+                <span class="ride-preview" data-ride-preview="aero-01" aria-hidden="true"></span>
+                <span class="ride-title"><span class="ride-name">AERO-01</span><span class="ride-stat">BALANCED</span></span>
+                <span class="ride-metrics" aria-hidden="true">
+                  <span class="ride-metric"><span>SPD</span><i><b style="--level: 3"></b></i></span>
+                  <span class="ride-metric"><span>AGI</span><i><b style="--level: 3"></b></i></span>
+                  <span class="ride-metric"><span>HANG</span><i><b style="--level: 3"></b></i></span>
+                </span>
+              </button>
+              <button type="button" class="ride-option" data-ride="stratos-x" aria-pressed="false" aria-label="STRATOS-X. Speed 3 of 5, agility 5 of 5, hangtime 3 of 5.">
+                <span class="ride-preview" data-ride-preview="stratos-x" aria-hidden="true"></span>
+                <span class="ride-title"><span class="ride-name">STRATOS-X</span><span class="ride-stat">AGILE</span></span>
+                <span class="ride-metrics" aria-hidden="true">
+                  <span class="ride-metric"><span>SPD</span><i><b style="--level: 3"></b></i></span>
+                  <span class="ride-metric"><span>AGI</span><i><b style="--level: 5"></b></i></span>
+                  <span class="ride-metric"><span>HANG</span><i><b style="--level: 3"></b></i></span>
+                </span>
+              </button>
+              <button type="button" class="ride-option" data-ride="nimbus-9" aria-pressed="false" aria-label="NIMBUS-9. Speed 3 of 5, agility 2 of 5, hangtime 5 of 5.">
+                <span class="ride-preview" data-ride-preview="nimbus-9" aria-hidden="true"></span>
+                <span class="ride-title"><span class="ride-name">NIMBUS-9</span><span class="ride-stat">FLOATY</span></span>
+                <span class="ride-metrics" aria-hidden="true">
+                  <span class="ride-metric"><span>SPD</span><i><b style="--level: 3"></b></i></span>
+                  <span class="ride-metric"><span>AGI</span><i><b style="--level: 2"></b></i></span>
+                  <span class="ride-metric"><span>HANG</span><i><b style="--level: 5"></b></i></span>
+                </span>
+              </button>
+            </div>
+          </div>
+          <button type="button" class="play-button" id="start-button">START FLIGHT <span>→</span></button>
+          <div class="overlay-hint">PRESS SPACE TO PLAY</div>
+        </div>
+      </section>
+
+      <section id="crash-overlay" class="state-overlay crash-overlay" aria-label="Flight over" hidden>
+        <div class="overlay-panel">
+          <div class="eyebrow">FLIGHT CRASHED</div>
+          <h2>Find your<br /><span>altitude again.</span></h2>
+          <div class="run-summary">
+            <div><span class="eyebrow">SCORE</span><strong id="final-score">00000</strong></div>
+            <div><span class="eyebrow">BEST</span><strong id="final-best-score">00000</strong></div>
+            <div><span class="eyebrow">DISTANCE</span><strong><span id="final-distance">000</span>m</strong></div>
+          </div>
+          <button type="button" class="play-button" id="replay-button">REPLAY <span>↻</span></button>
+          <button type="button" class="change-ride-button" id="change-ride-button">CHANGE RIDE <span>⌂</span></button>
+          <div class="overlay-hint">PRESS SPACE OR CLICK TO FLY AGAIN</div>
+        </div>
+      </section>
+
+      <div id="loading-label" class="loading-label">PREPARING YOUR FLIGHT<span>...</span></div>
+    </main>
+  </body>
+</html>
