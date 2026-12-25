@@ -1,0 +1,8 @@
+{
+  "scripts": {
+    "dev": "node server.mjs"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  }
+}
